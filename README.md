@@ -1,1 +1,39 @@
 # dexp7
+Create a GitHub Actions pipeline to automatically build and push a Docker image of a Python app to Docker Hub.
+GitHub Actions
+Docker
+Python
+💡
+Uses the official docker/build-push-action for best-practice multi-platform builds with Docker Buildx.
+.github/workflows/build-push.yml
+yaml
+copy
+name: Docker Build & Push
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/python-app:latest
